@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en" data-theme="dark">
+<html lang="en" data-theme="light">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -1312,10 +1312,10 @@ void loop() {
   </aside>
 
   <script>
-    // Theme toggle (saved)
+    // Theme toggle (light theme default, saved)
     const html = document.documentElement;
     const themeToggle = document.getElementById('themeToggle');
-    const savedTheme = localStorage.getItem('ssb-theme');
+    const savedTheme = localStorage.getItem('ssb-theme-v2');
     if (savedTheme) html.setAttribute('data-theme', savedTheme);
     function updateThemeBtn() {
       themeToggle.textContent = html.getAttribute('data-theme') === 'light' ? 'Dark Mode' : 'Light Mode';
@@ -1324,7 +1324,7 @@ void loop() {
     themeToggle.addEventListener('click', () => {
       const next = html.getAttribute('data-theme') === 'light' ? 'dark' : 'light';
       html.setAttribute('data-theme', next);
-      localStorage.setItem('ssb-theme', next);
+      localStorage.setItem('ssb-theme-v2', next);
       updateThemeBtn();
     });
 
