@@ -1,0 +1,1227 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Smart Segregation Bin — Interactive Wiring &amp; Build Guide</title>
+  <meta name="description" content="Interactive breadboard wiring diagram, step-by-step checklist, assembly guide, and Arduino UNO code for the Wet &amp; Dry Smart Segregation Bin." />
+  <style>
+    :root {
+      --bg: #0b1120;
+      --surface: #111827;
+      --surface-2: #1e293b;
+      --border: #273449;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --accent: #0ea5e9;
+      --accent-hover: #38bdf8;
+      --accent-fg: #082f49;
+      --wet: #10b981;
+      --dry: #3b82f6;
+      --warn: #f59e0b;
+      --danger: #ef4444;
+      --diagram-bg: #0f172a;
+      --code-bg: #090e1a;
+      --shadow: 0 12px 32px rgba(0, 0, 0, 0.35);
+    }
+
+    [data-theme="light"] {
+      --bg: #f8fafc;
+      --surface: #ffffff;
+      --surface-2: #f1f5f9;
+      --border: #cbd5e1;
+      --text: #0f172a;
+      --muted: #475569;
+      --accent: #0284c7;
+      --accent-hover: #0369a1;
+      --accent-fg: #ffffff;
+      --diagram-bg: #f1f5f9;
+      --code-bg: #0f172a;
+      --shadow: 0 8px 24px rgba(15, 23, 42, 0.08);
+    }
+
+    * { box-sizing: border-box; }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      margin: 0;
+      font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Oxygen, Ubuntu, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.55;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .container {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 0 18px;
+    }
+
+    /* Header */
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      background: color-mix(in srgb, var(--surface) 90%, transparent);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+    }
+    .nav {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 12px 0;
+      flex-wrap: wrap;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 800;
+      font-size: 16px;
+      letter-spacing: -0.02em;
+    }
+    .brand-dot {
+      width: 12px;
+      height: 12px;
+      border-radius: 999px;
+      background: linear-gradient(135deg, var(--wet), var(--dry));
+      box-shadow: 0 0 12px rgba(16, 185, 129, 0.55);
+      flex-shrink: 0;
+    }
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+    .nav-links a {
+      color: var(--muted);
+      text-decoration: none;
+      font-size: 13px;
+      font-weight: 600;
+      padding: 6px 10px;
+      border-radius: 8px;
+      transition: all 0.15s ease;
+    }
+    .nav-links a:hover {
+      color: var(--text);
+      background: var(--surface-2);
+    }
+    .theme-btn {
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      font-size: 13px;
+      font-weight: 600;
+      padding: 6px 12px;
+      border-radius: 8px;
+      cursor: pointer;
+    }
+    .theme-btn:hover { border-color: var(--accent); }
+
+    /* Hero */
+    .hero {
+      padding: 28px 0 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .hero h1 {
+      margin: 0;
+      font-size: clamp(24px, 4vw, 34px);
+      line-height: 1.15;
+      letter-spacing: -0.03em;
+    }
+    .hero p {
+      margin: 0;
+      color: var(--muted);
+      font-size: 15px;
+      max-width: 720px;
+    }
+    .badges {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 4px;
+    }
+    .badge {
+      font-size: 12px;
+      font-weight: 600;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      color: var(--text);
+    }
+    .badge.wet { border-color: color-mix(in srgb, var(--wet) 50%, transparent); color: var(--wet); }
+    .badge.dry { border-color: color-mix(in srgb, var(--dry) 50%, transparent); color: var(--dry); }
+
+    /* Cards & Sections */
+    section { padding: 18px 0; }
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 18px;
+      box-shadow: var(--shadow);
+    }
+    .section-head {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-bottom: 12px;
+    }
+    .section-head h2 {
+      margin: 0;
+      font-size: 19px;
+      letter-spacing: -0.02em;
+    }
+    .section-sub {
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    /* Diagram Controls */
+    .toolbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 12px;
+    }
+    .step-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+    .step-btn {
+      font-size: 13px;
+      font-weight: 600;
+      padding: 7px 12px;
+      border-radius: 9px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .step-btn:hover { border-color: var(--accent); }
+    .step-btn.active {
+      background: var(--accent);
+      color: var(--accent-fg);
+      border-color: var(--accent);
+    }
+    .zoom-controls {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .icon-btn {
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      font-size: 13px;
+      font-weight: 700;
+      min-width: 32px;
+      height: 32px;
+      padding: 0 8px;
+      border-radius: 8px;
+      cursor: pointer;
+    }
+    .icon-btn:hover { border-color: var(--accent); }
+    .zoom-label {
+      font-size: 12px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      color: var(--muted);
+      min-width: 42px;
+      text-align: center;
+    }
+
+    /* Diagram Stage */
+    .diagram-wrap {
+      overflow: auto;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--diagram-bg);
+      padding: 10px;
+      -webkit-overflow-scrolling: touch;
+    }
+    #diagram {
+      display: block;
+      width: 100%;
+      min-width: 720px;
+      height: auto;
+      transition: width 0.2s ease;
+      transform-origin: top left;
+      user-select: none;
+    }
+    .wire {
+      fill: none;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      cursor: pointer;
+      transition: opacity 0.2s ease, stroke-width 0.2s ease;
+    }
+    .wire-bg {
+      fill: none;
+      stroke: rgba(2, 6, 23, 0.6);
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      pointer-events: none;
+      transition: opacity 0.2s ease;
+    }
+    .dimmed { opacity: 0.13 !important; }
+    .active-wire { stroke-width: 5.4 !important; filter: drop-shadow(0 0 4px currentColor); }
+    .comp-group { transition: opacity 0.2s ease; }
+
+    .info-bar {
+      margin-top: 12px;
+      padding: 12px 14px;
+      border-radius: 10px;
+      background: var(--surface-2);
+      border-left: 4px solid var(--accent);
+      font-size: 13.5px;
+    }
+
+    /* Wire Legend */
+    .legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 14px;
+      margin-top: 12px;
+      font-size: 12.5px;
+      color: var(--muted);
+    }
+    .legend-item {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .swatch {
+      width: 18px;
+      height: 5px;
+      border-radius: 999px;
+      display: inline-block;
+    }
+
+    /* Progress + Checklist Grid */
+    .progress-wrap {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 14px;
+      flex-wrap: wrap;
+    }
+    .progress-bar {
+      flex: 1;
+      min-width: 180px;
+      height: 10px;
+      border-radius: 999px;
+      background: var(--surface-2);
+      overflow: hidden;
+      border: 1px solid var(--border);
+    }
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, var(--wet), var(--accent));
+      transition: width 0.25s ease;
+    }
+    .progress-text {
+      font-size: 13px;
+      font-weight: 700;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      color: var(--muted);
+    }
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 14px;
+    }
+    @media (max-width: 760px) {
+      .grid-2 { grid-template-columns: 1fr; }
+    }
+    .step-card {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px;
+    }
+    .step-card-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+    .step-card h3 {
+      margin: 0;
+      font-size: 15px;
+    }
+    .show-link {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--accent);
+      background: transparent;
+      border: 1px solid color-mix(in srgb, var(--accent) 40%, transparent);
+      border-radius: 6px;
+      padding: 3px 8px;
+      cursor: pointer;
+    }
+    .show-link:hover { background: color-mix(in srgb, var(--accent) 12%, transparent); }
+    .wire-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 9px;
+      padding: 7px 6px;
+      border-radius: 8px;
+      font-size: 13px;
+      cursor: pointer;
+    }
+    .wire-item:hover { background: color-mix(in srgb, var(--text) 5%, transparent); }
+    .wire-item input[type="checkbox"] {
+      margin-top: 3px;
+      width: 16px;
+      height: 16px;
+      accent-color: var(--wet);
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+    .wire-item.done span.wire-desc {
+      text-decoration: line-through;
+      color: var(--muted);
+    }
+    .pill {
+      display: inline-block;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 1px 6px;
+      border-radius: 5px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--muted);
+      margin-right: 4px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    }
+    .dot {
+      display: inline-block;
+      width: 9px;
+      height: 9px;
+      border-radius: 999px;
+      margin-right: 4px;
+      vertical-align: middle;
+      border: 1px solid rgba(255, 255, 255, 0.35);
+    }
+
+    /* Wire Types Mini Guide */
+    .wire-types {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+    @media (max-width: 720px) {
+      .wire-types { grid-template-columns: 1fr; }
+    }
+    .wt-box {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-size: 13px;
+    }
+    .wt-box strong { display: block; margin-bottom: 2px; }
+    .wt-box span { color: var(--muted); font-size: 12.5px; }
+
+    /* Code Block */
+    .code-actions {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .btn {
+      font-size: 13px;
+      font-weight: 700;
+      padding: 7px 14px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      cursor: pointer;
+    }
+    .btn:hover { border-color: var(--accent); }
+    .btn.primary {
+      background: var(--accent);
+      color: var(--accent-fg);
+      border-color: var(--accent);
+    }
+    pre {
+      margin: 0;
+      padding: 16px;
+      background: var(--code-bg);
+      color: #e2e8f0;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      overflow-x: auto;
+      font-size: 13px;
+      line-height: 1.5;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      max-height: 460px;
+    }
+
+    /* Assembly Box Visual */
+    .tip-box {
+      margin-top: 12px;
+      padding: 12px 14px;
+      border-radius: 10px;
+      border: 1px solid color-mix(in srgb, var(--warn) 45%, transparent);
+      background: color-mix(in srgb, var(--warn) 10%, transparent);
+      font-size: 13px;
+    }
+
+    /* Accordion FAQ */
+    details {
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      background: var(--surface-2);
+      margin-bottom: 8px;
+      overflow: hidden;
+    }
+    summary {
+      padding: 12px 14px;
+      font-weight: 700;
+      font-size: 14px;
+      cursor: pointer;
+      list-style: none;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    summary::after { content: "+"; font-size: 18px; color: var(--muted); }
+    details[open] summary::after { content: "−"; }
+    .faq-body {
+      padding: 0 14px 12px;
+      font-size: 13.5px;
+      color: var(--muted);
+    }
+    .faq-body code {
+      background: var(--surface);
+      padding: 1px 6px;
+      border-radius: 5px;
+      color: var(--text);
+      font-size: 12.5px;
+    }
+
+    footer {
+      text-align: center;
+      color: var(--muted);
+      font-size: 12.5px;
+      padding: 26px 0 36px;
+      border-top: 1px solid var(--border);
+      margin-top: 20px;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="container nav">
+      <div class="brand">
+        <span class="brand-dot"></span>
+        <span>Smart Segregation Bin Guide</span>
+      </div>
+      <nav class="nav-links">
+        <a href="#diagram-section">Wiring Diagram</a>
+        <a href="#checklist">Checklist</a>
+        <a href="#assembly">Bin Build</a>
+        <a href="#code">Arduino Code</a>
+        <a href="#help">Troubleshoot</a>
+        <button id="themeToggle" class="theme-btn" type="button">Light Mode</button>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- Hero -->
+    <div class="hero">
+      <h1>Arduino UNO Wet &amp; Dry Smart Segregation Bin</h1>
+      <p>Interactive, pin-accurate breadboard wiring diagram, step-by-step wire checklist, cardboard mounting guide, and ready-to-upload code — bookmark it on your phone or laptop anytime.</p>
+      <div class="badges">
+        <span class="badge">Arduino UNO</span>
+        <span class="badge">Breadboard</span>
+        <span class="badge">HC-SR04 Ultrasonic</span>
+        <span class="badge">Soil Moisture Sensor</span>
+        <span class="badge">SG90 Servo (180°)</span>
+        <span class="badge wet">WET → Left (150°)</span>
+        <span class="badge dry">DRY → Right (30°)</span>
+      </div>
+    </div>
+
+    <!-- Interactive Diagram -->
+    <section id="diagram-section">
+      <div class="card">
+        <div class="section-head">
+          <h2>Interactive Breadboard Wiring Diagram</h2>
+          <span class="section-sub">Tap a step button or any wire to see exact pins &amp; wire type. Unplug USB while wiring!</span>
+        </div>
+
+        <div class="toolbar">
+          <div class="step-pills">
+            <button data-step="all" class="step-btn active" type="button">All Wires</button>
+            <button data-step="power" class="step-btn" type="button">1. Power</button>
+            <button data-step="soil" class="step-btn" type="button">2. Soil Sensor</button>
+            <button data-step="servo" class="step-btn" type="button">3. Servo</button>
+            <button data-step="ultra" class="step-btn" type="button">4. Ultrasonic</button>
+          </div>
+          <div class="zoom-controls">
+            <button id="zoomOut" class="icon-btn" type="button" title="Zoom out">−</button>
+            <span id="zoomLabel" class="zoom-label">100%</span>
+            <button id="zoomIn" class="icon-btn" type="button" title="Zoom in">+</button>
+            <button id="zoomReset" class="icon-btn" type="button" title="Reset zoom">Fit</button>
+          </div>
+        </div>
+
+        <div class="diagram-wrap">
+          <svg id="diagram" viewBox="0 0 960 368" role="img" aria-label="Arduino UNO breadboard wiring diagram for Smart Segregation Bin">
+            <defs>
+              <filter id="soft-shadow" x="-10%" y="-10%" width="120%" height="120%">
+                <feDropShadow dx="0" dy="2" stdDeviation="2" flood-color="#000000" flood-opacity="0.28"/>
+              </filter>
+            </defs>
+
+            <!-- ARDUINO UNO -->
+            <g id="comp-arduino" class="comp-group" filter="url(#soft-shadow)">
+              <rect x="6" y="128" width="44" height="44" rx="3" fill="#cbd5e1" stroke="#475569" stroke-width="1.5"/>
+              <rect x="10" y="134" width="16" height="32" rx="1" fill="#94a3b8"/>
+              <text x="28" y="154" text-anchor="middle" font-size="11" font-weight="800" fill="#1e293b">USB</text>
+              <rect x="8" y="218" width="40" height="36" rx="3" fill="#334155" stroke="#0f172a" stroke-width="1.5"/>
+              <rect x="34" y="100" width="212" height="178" rx="8" fill="#0d7c86" stroke="#084c52" stroke-width="2"/>
+              <circle cx="56" cy="118" r="7" fill="#e2e8f0" stroke="#475569" stroke-width="1"/>
+              <circle cx="56" cy="118" r="3.5" fill="#dc2626"/>
+              <text x="142" y="182" text-anchor="middle" font-size="15" font-weight="800" fill="#ffffff" letter-spacing="0.5">ARDUINO</text>
+              <text x="142" y="200" text-anchor="middle" font-size="13" font-weight="700" fill="#ccfbf1">UNO</text>
+              <rect x="104" y="210" width="84" height="20" rx="2" fill="#1e293b" stroke="#0f172a" stroke-width="1"/>
+
+              <!-- Headers -->
+              <rect x="88" y="104" width="142" height="14" rx="2" fill="#1e293b"/>
+              <rect x="78" y="260" width="90" height="14" rx="2" fill="#1e293b"/>
+              <rect x="176" y="260" width="56" height="14" rx="2" fill="#1e293b"/>
+
+              <g fill="#475569">
+                <circle cx="100" cy="111" r="2.2"/><circle cx="114" cy="111" r="2.2"/><circle cx="128" cy="111" r="2.2"/><circle cx="142" cy="111" r="2.2"/>
+                <circle cx="222" cy="111" r="2.2"/>
+              </g>
+              <!-- Digital Pins: 9, 8, 7 -->
+              <circle cx="160" cy="111" r="4" fill="#f97316" stroke="#ffffff" stroke-width="1.2"/>
+              <text x="160" y="133" text-anchor="middle" font-size="12" font-weight="800" fill="#fed7aa">9</text>
+              <circle cx="184" cy="111" r="4" fill="#38bdf8" stroke="#ffffff" stroke-width="1.2"/>
+              <text x="184" y="133" text-anchor="middle" font-size="12" font-weight="800" fill="#bae6fd">8</text>
+              <circle cx="206" cy="111" r="4" fill="#22c55e" stroke="#ffffff" stroke-width="1.2"/>
+              <text x="206" y="133" text-anchor="middle" font-size="12" font-weight="800" fill="#bbf7d0">7</text>
+
+              <g fill="#475569">
+                <circle cx="88" cy="267" r="2.2"/><circle cx="101" cy="267" r="2.2"/><circle cx="158" cy="267" r="2.2"/>
+                <circle cx="204" cy="267" r="2.2"/><circle cx="220" cy="267" r="2.2"/>
+              </g>
+              <!-- Bottom Pins: 5V, GND, A0 -->
+              <circle cx="116" cy="267" r="4" fill="#ef4444" stroke="#ffffff" stroke-width="1.2"/>
+              <text x="114" y="253" text-anchor="middle" font-size="12" font-weight="800" fill="#fecaca">5V</text>
+              <circle cx="140" cy="267" r="4" fill="#334155" stroke="#ffffff" stroke-width="1.2"/>
+              <text x="142" y="253" text-anchor="middle" font-size="12" font-weight="800" fill="#e2e8f0">GND</text>
+              <circle cx="188" cy="267" r="4" fill="#eab308" stroke="#ffffff" stroke-width="1.2"/>
+              <text x="188" y="253" text-anchor="middle" font-size="12" font-weight="800" fill="#fef08a">A0</text>
+            </g>
+
+            <!-- BREADBOARD -->
+            <g id="comp-breadboard" class="comp-group" filter="url(#soft-shadow)">
+              <rect x="292" y="114" width="318" height="164" rx="8" fill="#f8f7f2" stroke="#94a3b8" stroke-width="2"/>
+              <text x="451" y="191" text-anchor="middle" font-size="12" font-weight="800" fill="#64748b" letter-spacing="0.8">BREADBOARD</text>
+
+              <!-- Top subtle unused rails -->
+              <line x1="306" y1="125" x2="596" y2="125" stroke="#fca5a5" stroke-width="2"/>
+              <line x1="306" y1="143" x2="596" y2="143" stroke="#93c5fd" stroke-width="2"/>
+              <g fill="#cbd5e1">
+                <rect x="316" y="128" width="4" height="4" rx="0.8"/><rect x="342" y="128" width="4" height="4" rx="0.8"/><rect x="368" y="128" width="4" height="4" rx="0.8"/><rect x="394" y="128" width="4" height="4" rx="0.8"/><rect x="420" y="128" width="4" height="4" rx="0.8"/><rect x="446" y="128" width="4" height="4" rx="0.8"/><rect x="472" y="128" width="4" height="4" rx="0.8"/><rect x="498" y="128" width="4" height="4" rx="0.8"/><rect x="524" y="128" width="4" height="4" rx="0.8"/><rect x="550" y="128" width="4" height="4" rx="0.8"/><rect x="576" y="128" width="4" height="4" rx="0.8"/>
+              </g>
+
+              <rect x="302" y="198" width="298" height="8" rx="2" fill="#e2e8f0"/>
+              <g fill="#94a3b8" opacity="0.55">
+                <rect x="316" y="158" width="4" height="4" rx="0.8"/><rect x="342" y="158" width="4" height="4" rx="0.8"/><rect x="368" y="158" width="4" height="4" rx="0.8"/><rect x="394" y="158" width="4" height="4" rx="0.8"/><rect x="420" y="158" width="4" height="4" rx="0.8"/><rect x="446" y="158" width="4" height="4" rx="0.8"/><rect x="472" y="158" width="4" height="4" rx="0.8"/><rect x="498" y="158" width="4" height="4" rx="0.8"/><rect x="524" y="158" width="4" height="4" rx="0.8"/><rect x="550" y="158" width="4" height="4" rx="0.8"/><rect x="576" y="158" width="4" height="4" rx="0.8"/>
+                <rect x="316" y="169" width="4" height="4" rx="0.8"/><rect x="342" y="169" width="4" height="4" rx="0.8"/><rect x="368" y="169" width="4" height="4" rx="0.8"/><rect x="394" y="169" width="4" height="4" rx="0.8"/><rect x="420" y="169" width="4" height="4" rx="0.8"/><rect x="446" y="169" width="4" height="4" rx="0.8"/><rect x="472" y="169" width="4" height="4" rx="0.8"/><rect x="498" y="169" width="4" height="4" rx="0.8"/><rect x="524" y="169" width="4" height="4" rx="0.8"/><rect x="550" y="169" width="4" height="4" rx="0.8"/><rect x="576" y="169" width="4" height="4" rx="0.8"/>
+                <rect x="316" y="214" width="4" height="4" rx="0.8"/><rect x="342" y="214" width="4" height="4" rx="0.8"/><rect x="368" y="214" width="4" height="4" rx="0.8"/><rect x="394" y="214" width="4" height="4" rx="0.8"/><rect x="420" y="214" width="4" height="4" rx="0.8"/><rect x="446" y="214" width="4" height="4" rx="0.8"/><rect x="472" y="214" width="4" height="4" rx="0.8"/><rect x="498" y="214" width="4" height="4" rx="0.8"/><rect x="524" y="214" width="4" height="4" rx="0.8"/><rect x="550" y="214" width="4" height="4" rx="0.8"/><rect x="576" y="214" width="4" height="4" rx="0.8"/>
+              </g>
+
+              <!-- Active Bottom Power Rails -->
+              <rect x="300" y="228" width="302" height="44" rx="4" fill="#eef2f6" stroke="#cbd5e1" stroke-width="1"/>
+              <line x1="316" y1="234" x2="594" y2="234" stroke="#2563eb" stroke-width="3"/>
+              <text x="308" y="242" text-anchor="middle" font-size="15" font-weight="900" fill="#2563eb">−</text>
+              <line x1="316" y1="266" x2="594" y2="266" stroke="#dc2626" stroke-width="3"/>
+              <text x="308" y="264" text-anchor="middle" font-size="14" font-weight="900" fill="#dc2626">+</text>
+              <g fill="#64748b">
+                <rect x="328" y="239" width="5" height="5" rx="1"/><rect x="364" y="239" width="5" height="5" rx="1"/><rect x="400" y="239" width="5" height="5" rx="1"/><rect x="436" y="239" width="5" height="5" rx="1"/><rect x="472" y="239" width="5" height="5" rx="1"/><rect x="508" y="239" width="5" height="5" rx="1"/><rect x="544" y="239" width="5" height="5" rx="1"/><rect x="580" y="239" width="5" height="5" rx="1"/>
+                <rect x="328" y="255" width="5" height="5" rx="1"/><rect x="364" y="255" width="5" height="5" rx="1"/><rect x="400" y="255" width="5" height="5" rx="1"/><rect x="436" y="255" width="5" height="5" rx="1"/><rect x="472" y="255" width="5" height="5" rx="1"/><rect x="508" y="255" width="5" height="5" rx="1"/><rect x="544" y="255" width="5" height="5" rx="1"/><rect x="580" y="255" width="5" height="5" rx="1"/>
+              </g>
+            </g>
+
+            <!-- ULTRASONIC HC-SR04 -->
+            <g id="comp-ultra" class="comp-group" data-step="ultra" filter="url(#soft-shadow)">
+              <rect x="658" y="16" width="176" height="68" rx="6" fill="#2563eb" stroke="#1d4ed8" stroke-width="2"/>
+              <circle cx="702" cy="48" r="20" fill="#e2e8f0" stroke="#64748b" stroke-width="2"/>
+              <circle cx="702" cy="48" r="13" fill="#94a3b8"/>
+              <circle cx="790" cy="48" r="20" fill="#e2e8f0" stroke="#64748b" stroke-width="2"/>
+              <circle cx="790" cy="48" r="13" fill="#94a3b8"/>
+              <text x="746" y="29" text-anchor="middle" font-size="12" font-weight="800" fill="#ffffff">HC-SR04</text>
+              <g font-size="12" font-weight="700" text-anchor="middle">
+                <rect x="688" y="84" width="6" height="10" rx="1" fill="#eab308"/>
+                <text x="691" y="79" fill="#fef08a">VCC</text>
+                <rect x="724" y="84" width="6" height="10" rx="1" fill="#eab308"/>
+                <text x="727" y="79" fill="#bbf7d0">Trig</text>
+                <rect x="760" y="84" width="6" height="10" rx="1" fill="#eab308"/>
+                <text x="763" y="79" fill="#bae6fd">Echo</text>
+                <rect x="796" y="84" width="6" height="10" rx="1" fill="#eab308"/>
+                <text x="799" y="79" fill="#e2e8f0">GND</text>
+              </g>
+            </g>
+
+            <!-- SG90 SERVO -->
+            <g id="comp-servo" class="comp-group" data-step="servo" filter="url(#soft-shadow)">
+              <rect x="688" y="138" width="136" height="58" rx="6" fill="#0284c7" stroke="#0369a1" stroke-width="2"/>
+              <rect x="676" y="154" width="12" height="12" rx="2" fill="#0284c7" stroke="#0369a1" stroke-width="1.5"/>
+              <rect x="824" y="154" width="12" height="12" rx="2" fill="#0284c7" stroke="#0369a1" stroke-width="1.5"/>
+              <circle cx="792" cy="167" r="14" fill="#f8fafc" stroke="#64748b" stroke-width="1.5"/>
+              <rect x="786" y="134" width="12" height="33" rx="6" fill="#f8fafc" stroke="#64748b" stroke-width="1.5"/>
+              <circle cx="792" cy="167" r="4" fill="#94a3b8"/>
+              <text x="734" y="164" text-anchor="middle" font-size="12" font-weight="800" fill="#ffffff">SG90</text>
+              <text x="734" y="180" text-anchor="middle" font-size="12" font-weight="600" fill="#e0f2fe">SERVO</text>
+              <rect x="674" y="172" width="14" height="22" rx="2" fill="#1e293b"/>
+              <circle cx="678" cy="176" r="2.6" fill="#f97316"/>
+              <circle cx="678" cy="183" r="2.6" fill="#ef4444"/>
+              <circle cx="678" cy="190" r="2.6" fill="#92400e"/>
+            </g>
+
+            <!-- SOIL MOISTURE SENSOR -->
+            <g id="comp-soil" class="comp-group" data-step="soil" filter="url(#soft-shadow)">
+              <rect x="676" y="238" width="106" height="84" rx="5" fill="#1e40af" stroke="#1e3a8a" stroke-width="2"/>
+              <rect x="716" y="266" width="24" height="24" rx="2" fill="#38bdf8" stroke="#0369a1" stroke-width="1.5"/>
+              <circle cx="728" cy="278" r="6" fill="#e2e8f0" stroke="#475569" stroke-width="1"/>
+              <text x="728" y="255" text-anchor="middle" font-size="12" font-weight="800" fill="#ffffff">SOIL</text>
+              <text x="728" y="311" text-anchor="middle" font-size="11.5" font-weight="600" fill="#bfdbfe">MODULE</text>
+              <g font-size="12" font-weight="700">
+                <rect x="668" y="246" width="8" height="5" rx="1" fill="#eab308"/>
+                <text x="681" y="253" fill="#fecaca">VCC</text>
+                <rect x="668" y="266" width="8" height="5" rx="1" fill="#eab308"/>
+                <text x="681" y="273" fill="#e2e8f0">GND</text>
+                <rect x="668" y="286" width="8" height="5" rx="1" fill="#64748b"/>
+                <text x="681" y="293" fill="#94a3b8">D0 ✕</text>
+                <rect x="668" y="306" width="8" height="5" rx="1" fill="#eab308"/>
+                <text x="681" y="313" fill="#fef08a">A0</text>
+              </g>
+              <rect x="782" y="264" width="8" height="5" rx="1" fill="#eab308"/>
+              <rect x="782" y="290" width="8" height="5" rx="1" fill="#eab308"/>
+              <rect x="840" y="248" width="96" height="62" rx="4" fill="#cbd5e1" stroke="#475569" stroke-width="1.5"/>
+              <rect x="862" y="262" width="70" height="12" rx="2" fill="#f1f5f9" stroke="#64748b" stroke-width="1"/>
+              <rect x="862" y="284" width="70" height="12" rx="2" fill="#f1f5f9" stroke="#64748b" stroke-width="1"/>
+              <rect x="888" y="274" width="50" height="10" fill="#0f172a" opacity="0.22"/>
+              <text x="888" y="241" text-anchor="middle" font-size="12" font-weight="800" fill="#94a3b8">PROBE</text>
+              <rect x="832" y="264" width="8" height="5" rx="1" fill="#eab308"/>
+              <rect x="832" y="290" width="8" height="5" rx="1" fill="#eab308"/>
+            </g>
+
+            <!-- WIRES -->
+            <g class="wire-group" data-step="power">
+              <path class="wire-bg" stroke-width="6.5" d="M 116 267 L 116 320 L 330.5 320 L 330.5 257.5"/>
+              <path class="wire" data-info="Step 1 · M-M Red: Arduino 5V pin → Breadboard bottom (+) RED row. Feeds power to all sensors and the servo." stroke="#ef4444" stroke-width="3.6" d="M 116 267 L 116 320 L 330.5 320 L 330.5 257.5"/>
+              <circle cx="330.5" cy="257.5" r="4" fill="#ef4444" stroke="#fff" stroke-width="1"/>
+
+              <path class="wire-bg" stroke-width="6.5" d="M 140 267 L 140 302 L 366.5 302 L 366.5 241.5"/>
+              <path class="wire" data-info="Step 1 · M-M Black: Arduino GND pin → Breadboard bottom (−) BLUE row. Common ground for all parts." stroke="#334155" stroke-width="3.6" d="M 140 267 L 140 302 L 366.5 302 L 366.5 241.5"/>
+              <circle cx="366.5" cy="241.5" r="4" fill="#334155" stroke="#fff" stroke-width="1"/>
+            </g>
+
+            <g class="wire-group" data-step="soil">
+              <path class="wire-bg" stroke-width="6" d="M 668 248.5 L 622 248.5 L 622 288 L 546.5 288 L 546.5 257.5"/>
+              <path class="wire" data-info="Step 2 · M-F Red: Soil module VCC → Breadboard bottom (+) RED row." stroke="#ef4444" stroke-width="3.2" d="M 668 248.5 L 622 248.5 L 622 288 L 546.5 288 L 546.5 257.5"/>
+              <circle cx="546.5" cy="257.5" r="3.6" fill="#ef4444" stroke="#fff" stroke-width="1"/>
+
+              <path class="wire-bg" stroke-width="6" d="M 668 268.5 L 634 268.5 L 634 298 L 510.5 298 L 510.5 241.5"/>
+              <path class="wire" data-info="Step 2 · M-F Black: Soil module GND → Breadboard bottom (−) BLUE row." stroke="#334155" stroke-width="3.2" d="M 668 268.5 L 634 268.5 L 634 298 L 510.5 298 L 510.5 241.5"/>
+              <circle cx="510.5" cy="241.5" r="3.6" fill="#334155" stroke="#fff" stroke-width="1"/>
+
+              <path class="wire-bg" stroke-width="6" d="M 668 308.5 L 648 308.5 L 648 338 L 188 338 L 188 267"/>
+              <path class="wire" data-info="Step 2 · M-F Yellow: Soil module A0 → Arduino A0 pin. (Leave D0 empty!)" stroke="#eab308" stroke-width="3.4" d="M 668 308.5 L 648 308.5 L 648 338 L 188 338 L 188 267"/>
+
+              <path class="wire-bg" stroke-width="5.5" d="M 790 266.5 L 832 266.5"/>
+              <path class="wire" data-info="Step 2 · 2× F-F wires (Purple): Silver soil probe ↔ 2 pins on right side of blue module. Either order works!" stroke="#a855f7" stroke-width="3.2" d="M 790 266.5 L 832 266.5"/>
+              <path class="wire-bg" stroke-width="5.5" d="M 790 292.5 L 832 292.5"/>
+              <path class="wire" data-info="Step 2 · 2× F-F wires (Purple): Silver soil probe ↔ 2 pins on right side of blue module. Either order works!" stroke="#a855f7" stroke-width="3.2" d="M 790 292.5 L 832 292.5"/>
+            </g>
+
+            <g class="wire-group" data-step="servo">
+              <path class="wire-bg" stroke-width="6" d="M 678 176 L 644 176 L 644 82 L 160 82 L 160 111"/>
+              <path class="wire" data-info="Step 3 · M-M Orange: Servo orange/yellow wire → Arduino digital pin 9." stroke="#f97316" stroke-width="3.4" d="M 678 176 L 644 176 L 644 82 L 160 82 L 160 111"/>
+
+              <path class="wire-bg" stroke-width="6" d="M 678 183 L 652 183 L 652 222 L 474.5 222 L 474.5 257.5"/>
+              <path class="wire" data-info="Step 3 · M-M Red: Servo middle RED wire → Breadboard bottom (+) RED row." stroke="#ef4444" stroke-width="3.2" d="M 678 183 L 652 183 L 652 222 L 474.5 222 L 474.5 257.5"/>
+              <circle cx="474.5" cy="257.5" r="3.6" fill="#ef4444" stroke="#fff" stroke-width="1"/>
+
+              <path class="wire-bg" stroke-width="6" d="M 678 190 L 660 190 L 660 212 L 438.5 212 L 438.5 241.5"/>
+              <path class="wire" data-info="Step 3 · M-M Brown/Black: Servo brown/black wire → Breadboard bottom (−) BLUE row." stroke="#92400e" stroke-width="3.2" d="M 678 190 L 660 190 L 660 212 L 438.5 212 L 438.5 241.5"/>
+              <circle cx="438.5" cy="241.5" r="3.6" fill="#92400e" stroke="#fff" stroke-width="1"/>
+            </g>
+
+            <g class="wire-group" data-step="ultra">
+              <path class="wire-bg" stroke-width="6" d="M 691 94 L 691 99 L 618 99 L 618 257.5 L 582.5 257.5"/>
+              <path class="wire" data-info="Step 4 · M-F Red: HC-SR04 VCC → Breadboard bottom (+) RED row." stroke="#ef4444" stroke-width="3.2" d="M 691 94 L 691 99 L 618 99 L 618 257.5 L 582.5 257.5"/>
+              <circle cx="582.5" cy="257.5" r="3.6" fill="#ef4444" stroke="#fff" stroke-width="1"/>
+
+              <path class="wire-bg" stroke-width="6" d="M 799 94 L 799 124 L 634 124 L 634 241.5 L 582.5 241.5"/>
+              <path class="wire" data-info="Step 4 · M-F Black: HC-SR04 GND → Breadboard bottom (−) BLUE row." stroke="#334155" stroke-width="3.2" d="M 799 94 L 799 124 L 634 124 L 634 241.5 L 582.5 241.5"/>
+              <circle cx="582.5" cy="241.5" r="3.6" fill="#334155" stroke="#fff" stroke-width="1"/>
+
+              <path class="wire-bg" stroke-width="6" d="M 727 94 L 727 107 L 632 107 L 632 56 L 206 56 L 206 111"/>
+              <path class="wire" data-info="Step 4 · M-F Green: HC-SR04 Trig → Arduino digital pin 7." stroke="#22c55e" stroke-width="3.4" d="M 727 94 L 727 107 L 632 107 L 632 56 L 206 56 L 206 111"/>
+
+              <path class="wire-bg" stroke-width="6" d="M 763 94 L 763 115 L 624 115 L 624 40 L 184 40 L 184 111"/>
+              <path class="wire" data-info="Step 4 · M-F Blue: HC-SR04 Echo → Arduino digital pin 8." stroke="#38bdf8" stroke-width="3.4" d="M 763 94 L 763 115 L 624 115 L 624 40 L 184 40 L 184 111"/>
+            </g>
+
+            <text x="16" y="358" font-size="12" font-weight="600" fill="#94a3b8">Use bottom (+) RED row for 5V/VCC and (−) BLUE row for GND</text>
+            <text x="944" y="358" text-anchor="end" font-size="12" font-weight="700" fill="#94a3b8">Leave Soil D0 EMPTY ✕</text>
+          </svg>
+        </div>
+
+        <div id="info-bar" class="info-bar">
+          <strong>All Wires Shown:</strong> Click <strong>1. Power → 2. Soil Sensor → 3. Servo → 4. Ultrasonic</strong> one at a time while connecting your wires. Every <strong>RED</strong> wire goes to the breadboard <strong>(+)</strong> row; every <strong>BLACK/BROWN</strong> wire goes to the <strong>(−)</strong> row.
+        </div>
+
+        <div class="legend">
+          <div class="legend-item"><span class="swatch" style="background:#ef4444"></span> 5V / VCC (+)</div>
+          <div class="legend-item"><span class="swatch" style="background:#475569"></span> GND (−)</div>
+          <div class="legend-item"><span class="swatch" style="background:#f97316"></span> Servo Signal (D9)</div>
+          <div class="legend-item"><span class="swatch" style="background:#22c55e"></span> Trig (D7)</div>
+          <div class="legend-item"><span class="swatch" style="background:#38bdf8"></span> Echo (D8)</div>
+          <div class="legend-item"><span class="swatch" style="background:#eab308"></span> Soil A0</div>
+          <div class="legend-item"><span class="swatch" style="background:#a855f7"></span> Probe Wires</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Checklist -->
+    <section id="checklist">
+      <div class="card">
+        <div class="section-head">
+          <h2>Step-by-Step Wiring Checklist</h2>
+          <button id="resetChecklist" class="btn" type="button">Reset Checkboxes</button>
+        </div>
+
+        <div class="wire-types">
+          <div class="wt-box"><strong>M-M (Male-to-Male)</strong><span>Metal pin on both ends → Arduino sockets, breadboard holes, servo plug</span></div>
+          <div class="wt-box"><strong>M-F (Male-to-Female)</strong><span>Pin on one end, hole on other → sensor pins to Arduino / breadboard</span></div>
+          <div class="wt-box"><strong>F-F (Female-to-Female)</strong><span>Hole on both ends → silver soil probe to its small blue module</span></div>
+        </div>
+
+        <div class="progress-wrap">
+          <div class="progress-bar"><div id="progressFill" class="progress-fill"></div></div>
+          <span id="progressText" class="progress-text">0 / 14 wires done</span>
+        </div>
+
+        <div class="grid-2">
+          <div class="step-card">
+            <div class="step-card-head">
+              <h3>1. Breadboard Power</h3>
+              <button class="show-link" data-jump="power" type="button">Highlight</button>
+            </div>
+            <label class="wire-item"><input type="checkbox" data-id="p1"><span class="wire-desc"><span class="pill">M-M</span><span class="dot" style="background:#ef4444"></span>Arduino <strong>5V</strong> → Breadboard <strong>(+) RED</strong></span></label>
+            <label class="wire-item"><input type="checkbox" data-id="p2"><span class="wire-desc"><span class="pill">M-M</span><span class="dot" style="background:#334155"></span>Arduino <strong>GND</strong> → Breadboard <strong>(−) BLUE</strong></span></label>
+          </div>
+
+          <div class="step-card">
+            <div class="step-card-head">
+              <h3>2. Soil Moisture Sensor</h3>
+              <button class="show-link" data-jump="soil" type="button">Highlight</button>
+            </div>
+            <label class="wire-item"><input type="checkbox" data-id="s1"><span class="wire-desc"><span class="pill">F-F</span><span class="dot" style="background:#a855f7"></span>Probe Pin 1 ↔ Blue Module Pin 1</span></label>
+            <label class="wire-item"><input type="checkbox" data-id="s2"><span class="wire-desc"><span class="pill">F-F</span><span class="dot" style="background:#a855f7"></span>Probe Pin 2 ↔ Blue Module Pin 2</span></label>
+            <label class="wire-item"><input type="checkbox" data-id="s3"><span class="wire-desc"><span class="pill">M-F</span><span class="dot" style="background:#ef4444"></span>Module <strong>VCC</strong> → Breadboard <strong>(+) RED</strong></span></label>
+            <label class="wire-item"><input type="checkbox" data-id="s4"><span class="wire-desc"><span class="pill">M-F</span><span class="dot" style="background:#334155"></span>Module <strong>GND</strong> → Breadboard <strong>(−) BLUE</strong></span></label>
+            <label class="wire-item"><input type="checkbox" data-id="s5"><span class="wire-desc"><span class="pill">M-F</span><span class="dot" style="background:#eab308"></span>Module <strong>A0</strong> → Arduino <strong>A0</strong> <em>(leave D0 empty)</em></span></label>
+          </div>
+
+          <div class="step-card">
+            <div class="step-card-head">
+              <h3>3. SG90 Servo Motor</h3>
+              <button class="show-link" data-jump="servo" type="button">Highlight</button>
+            </div>
+            <label class="wire-item"><input type="checkbox" data-id="m1"><span class="wire-desc"><span class="pill">M-M</span><span class="dot" style="background:#ef4444"></span><strong>Red (middle)</strong> → Breadboard <strong>(+) RED</strong></span></label>
+            <label class="wire-item"><input type="checkbox" data-id="m2"><span class="wire-desc"><span class="pill">M-M</span><span class="dot" style="background:#92400e"></span><strong>Brown / Black</strong> → Breadboard <strong>(−) BLUE</strong></span></label>
+            <label class="wire-item"><input type="checkbox" data-id="m3"><span class="wire-desc"><span class="pill">M-M</span><span class="dot" style="background:#f97316"></span><strong>Orange / Yellow</strong> → Arduino <strong>pin 9</strong></span></label>
+          </div>
+
+          <div class="step-card">
+            <div class="step-card-head">
+              <h3>4. Ultrasonic Sensor (HC-SR04)</h3>
+              <button class="show-link" data-jump="ultra" type="button">Highlight</button>
+            </div>
+            <label class="wire-item"><input type="checkbox" data-id="u1"><span class="wire-desc"><span class="pill">M-F</span><span class="dot" style="background:#ef4444"></span><strong>VCC</strong> → Breadboard <strong>(+) RED</strong></span></label>
+            <label class="wire-item"><input type="checkbox" data-id="u2"><span class="wire-desc"><span class="pill">M-F</span><span class="dot" style="background:#334155"></span><strong>GND</strong> → Breadboard <strong>(−) BLUE</strong></span></label>
+            <label class="wire-item"><input type="checkbox" data-id="u3"><span class="wire-desc"><span class="pill">M-F</span><span class="dot" style="background:#22c55e"></span><strong>Trig</strong> → Arduino <strong>pin 7</strong></span></label>
+            <label class="wire-item"><input type="checkbox" data-id="u4"><span class="wire-desc"><span class="pill">M-F</span><span class="dot" style="background:#38bdf8"></span><strong>Echo</strong> → Arduino <strong>pin 8</strong></span></label>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Cardboard Assembly -->
+    <section id="assembly">
+      <div class="card">
+        <div class="section-head">
+          <h2>Cardboard Bin Assembly Layout</h2>
+          <span class="section-sub">Front-view layout matching the Smart Segregation Bin build</span>
+        </div>
+
+        <div class="grid-2" style="align-items:center">
+          <div style="background:var(--diagram-bg);border:1px solid var(--border);border-radius:10px;padding:12px;">
+            <svg viewBox="0 0 420 220" style="width:100%;height:auto;display:block">
+              <!-- Box compartments -->
+              <rect x="30" y="92" width="180" height="106" fill="#059669" stroke="#064e3b" stroke-width="2" rx="3"/>
+              <rect x="210" y="92" width="180" height="106" fill="#2563eb" stroke="#1e3a8a" stroke-width="2" rx="3"/>
+              <text x="120" y="152" text-anchor="middle" font-size="24" font-weight="900" fill="#ffffff">WET</text>
+              <text x="120" y="174" text-anchor="middle" font-size="12" font-weight="600" fill="#d1fae5">150° (tilt left)</text>
+              <text x="300" y="152" text-anchor="middle" font-size="24" font-weight="900" fill="#ffffff">DRY</text>
+              <text x="300" y="174" text-anchor="middle" font-size="12" font-weight="600" fill="#dbeafe">30° (tilt right)</text>
+              <!-- Center divider -->
+              <line x1="210" y1="88" x2="210" y2="198" stroke="#f8fafc" stroke-width="4"/>
+              <!-- Tilting flap -->
+              <rect x="42" y="76" width="336" height="14" rx="3" fill="#d6b48a" stroke="#78350f" stroke-width="1.5"/>
+              <!-- Soil probe flat on flap -->
+              <rect x="176" y="72" width="68" height="6" rx="2" fill="#cbd5e1" stroke="#475569" stroke-width="1"/>
+              <text x="210" y="65" text-anchor="middle" font-size="11" font-weight="700" fill="#eab308">Soil Probe (flat)</text>
+              <!-- Popsicle stick + ultrasonic -->
+              <rect x="204" y="28" width="12" height="48" fill="#eab676" stroke="#78350f" stroke-width="1"/>
+              <rect x="176" y="12" width="68" height="24" rx="4" fill="#1d4ed8" stroke="#93c5fd" stroke-width="1"/>
+              <circle cx="195" cy="24" r="7" fill="#e2e8f0"/>
+              <circle cx="225" cy="24" r="7" fill="#e2e8f0"/>
+              <text x="315" y="28" font-size="11" font-weight="700" fill="#93c5fd">HC-SR04</text>
+              <!-- Servo at center rear -->
+              <rect x="196" y="76" width="28" height="18" rx="2" fill="#0284c7" stroke="#e0f2fe" stroke-width="1.2"/>
+              <text x="210" y="213" text-anchor="middle" font-size="11.5" font-weight="600" fill="#94a3b8">Mount Servo flat at 90° centered directly above divider wall</text>
+            </svg>
+          </div>
+
+          <div style="font-size:14px">
+            <ol style="margin:0;padding-left:20px;display:flex;flex-direction:column;gap:8px">
+              <li>Divide your box into two halves with a cardboard wall: <strong>WET (left)</strong> and <strong>DRY (right)</strong>.</li>
+              <li>Upload the code so the servo parks at <strong>90°</strong>. Attach the white plastic arm <strong>flat horizontally</strong>.</li>
+              <li>Glue the flat servo arm to the back center edge of your tilting cardboard flap (cut a small notch for the servo body &amp; wires).</li>
+              <li>Tape the <strong>2-prong silver soil probe</strong> flat on top in the middle of the flap.</li>
+              <li>Glue the <strong>HC-SR04 ultrasonic sensor</strong> onto a popsicle stick behind the servo, facing forward right over the soil probe.</li>
+            </ol>
+            <div class="tip-box">
+              <strong>Important:</strong> Keep <code>CENTER_ANGLE = 90</code> in code so the servo can tilt both left (<code>150°</code>) and right (<code>30°</code>). If the arm looks upward, pull the white plastic horn straight off the shaft, turn it flat, and press it back on!
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Arduino Code -->
+    <section id="code">
+      <div class="card">
+        <div class="section-head">
+          <h2>Arduino UNO Code (<code>SmartSegregationBin.ino</code>)</h2>
+          <div class="code-actions">
+            <button id="copyCode" class="btn primary" type="button">Copy Code</button>
+            <button id="downloadIno" class="btn" type="button">Download .ino</button>
+          </div>
+        </div>
+        <pre><code id="arduinoCode">#include &lt;Servo.h&gt;
+
+// Pin definitions
+const int TRIG_PIN   = 7;
+const int ECHO_PIN   = 8;
+const int SERVO_PIN  = 9;
+const int SOIL_PIN   = A0;
+
+// Servo angles (keep CENTER_ANGLE = 90 so it can tilt BOTH ways)
+const int CENTER_ANGLE = 90;   // Flat position
+const int WET_ANGLE    = 150;  // Tilt LEFT toward WET bin
+const int DRY_ANGLE    = 30;   // Tilt RIGHT toward DRY bin
+
+// Detection settings
+const int DETECT_DISTANCE_CM = 15;   // Trigger when item is within 15 cm
+const int MOISTURE_DROP      = 60;   // Drop below dry baseline to detect WET
+int dryBaseline  = 1020;
+int wetThreshold = 960;
+
+Servo flapServo;
+unsigned long lastDebugPrint = 0;
+
+int readMoistureStable() {
+  long sum = 0;
+  for (int i = 0; i &lt; 6; i++) {
+    sum += analogRead(SOIL_PIN);
+    delay(15);
+  }
+  return sum / 6;
+}
+
+long readDistanceCM() {
+  digitalWrite(TRIG_PIN, LOW);
+  delayMicroseconds(2);
+  digitalWrite(TRIG_PIN, HIGH);
+  delayMicroseconds(10);
+  digitalWrite(TRIG_PIN, LOW);
+
+  long duration = pulseIn(ECHO_PIN, HIGH, 30000);
+  if (duration == 0) return -1;
+  return duration * 0.034 / 2;
+}
+
+void setup() {
+  Serial.begin(9600);
+  pinMode(TRIG_PIN, OUTPUT);
+  pinMode(ECHO_PIN, INPUT);
+
+  flapServo.attach(SERVO_PIN);
+  flapServo.write(CENTER_ANGLE); // Park flat at 90°
+  delay(800);
+
+  // Auto-calibrate from dry air reading at startup
+  dryBaseline = readMoistureStable();
+  wetThreshold = (dryBaseline &gt; MOISTURE_DROP + 50)
+                   ? (dryBaseline - MOISTURE_DROP)
+                   : 900;
+
+  Serial.print("Ready! Dry: ");
+  Serial.print(dryBaseline);
+  Serial.print(" | Wet if &lt; ");
+  Serial.println(wetThreshold);
+}
+
+void loop() {
+  long distance = readDistanceCM();
+
+  if (millis() - lastDebugPrint &gt;= 500) {
+    lastDebugPrint = millis();
+    Serial.print("Distance: ");
+    Serial.print(distance);
+    Serial.print(" cm | Moisture: ");
+    Serial.print(analogRead(SOIL_PIN));
+    Serial.print(" | Wet if &lt; ");
+    Serial.println(wetThreshold);
+  }
+
+  if (distance &gt; 0 &amp;&amp; distance &lt;= DETECT_DISTANCE_CM) {
+    Serial.println("Object detected! Scanning...");
+    int lowestMoisture = 1023;
+    for (int i = 0; i &lt; 12; i++) {
+      int m = readMoistureStable();
+      if (m &lt; lowestMoisture) lowestMoisture = m;
+    }
+
+    Serial.print("Lowest moisture: ");
+    Serial.println(lowestMoisture);
+
+    if (lowestMoisture &lt; wetThreshold) {
+      Serial.println("-&gt; WET");
+      flapServo.write(WET_ANGLE);   // 150°
+    } else {
+      Serial.println("-&gt; DRY");
+      flapServo.write(DRY_ANGLE);   // 30°
+    }
+
+    delay(1500);
+    flapServo.write(CENTER_ANGLE);  // Back to 90°
+    delay(1500);
+  }
+
+  delay(80);
+}</code></pre>
+      </div>
+    </section>
+
+    <!-- Troubleshooting -->
+    <section id="help">
+      <div class="card">
+        <div class="section-head">
+          <h2>Quick Troubleshooting</h2>
+          <span class="section-sub">Common fixes for Arduino IDE &amp; hardware</span>
+        </div>
+
+        <details>
+          <summary>Servo horn is pointing upward instead of flat</summary>
+          <div class="faq-body">Keep <code>CENTER_ANGLE = 90</code> in code. Power on the Arduino so it parks at <code>90°</code>, pull the white plastic horn straight off the servo gear, turn it horizontally flat, and push it back on.</div>
+        </details>
+        <details>
+          <summary>Motor tilts only to the SAME side for both wet and dry items</summary>
+          <div class="faq-body">Open <strong>Serial Monitor</strong> at <code>9600</code> baud. In dry air the soil probe should read around <code>~980–1023</code>. If it's always reading <code>~600–700</code>, wipe &amp; dry the silver prongs (damp cardboard or residue triggers WET constantly). If wet items don't drop enough below dry, lower <code>MOISTURE_DROP</code> from <code>60</code> to <code>35</code>.</div>
+        </details>
+        <details>
+          <summary>Tilts the wrong bin (WET goes to DRY side)</summary>
+          <div class="faq-body">Swap the two numbers at the top of the code: set <code>WET_ANGLE = 30;</code> and <code>DRY_ANGLE = 150;</code>, then re-upload.</div>
+        </details>
+        <details>
+          <summary>Failed uploading: no upload port provided</summary>
+          <div class="faq-body">Use a <strong>data</strong> USB cable (not power-only) and select <strong>Tools → Port → COM…</strong> in Arduino IDE. For UNO clone boards with a <code>CH340</code> chip, install the WCH CH340 Windows driver if no COM port shows up.</div>
+        </details>
+        <details>
+          <summary>Error: cannot open port COM4: Access is denied</summary>
+          <div class="faq-body">Close the <strong>Serial Monitor</strong> (or Serial Plotter) tab inside Arduino IDE before uploading — only one program can use the COM port at a time.</div>
+        </details>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="container">
+      Smart Segregation Bin · Arduino UNO · Built for easy access on mobile &amp; desktop
+    </div>
+  </footer>
+
+  <script>
+    // Theme toggle (saved)
+    const html = document.documentElement;
+    const themeToggle = document.getElementById('themeToggle');
+    const savedTheme = localStorage.getItem('ssb-theme');
+    if (savedTheme) html.setAttribute('data-theme', savedTheme);
+    function updateThemeBtn() {
+      themeToggle.textContent = html.getAttribute('data-theme') === 'light' ? 'Dark Mode' : 'Light Mode';
+    }
+    updateThemeBtn();
+    themeToggle.addEventListener('click', () => {
+      const next = html.getAttribute('data-theme') === 'light' ? 'dark' : 'light';
+      html.setAttribute('data-theme', next);
+      localStorage.setItem('ssb-theme', next);
+      updateThemeBtn();
+    });
+
+    // Diagram Step Filtering
+    const stepText = {
+      all: '<strong>All Wires Shown:</strong> Click <strong>1. Power → 2. Soil Sensor → 3. Servo → 4. Ultrasonic</strong> one at a time while connecting your wires. Every <strong>RED</strong> wire goes to the breadboard <strong>(+)</strong> row; every <strong>BLACK/BROWN</strong> wire goes to the <strong>(−)</strong> row.',
+      power: '<strong>Step 1 — Power the Breadboard (2× M-M wires):</strong> Plug Arduino <strong>5V</strong> → breadboard bottom <strong>(+) RED</strong> row. Plug Arduino <strong>GND</strong> → breadboard bottom <strong>(−) BLUE</strong> row.',
+      soil: '<strong>Step 2 — Soil Sensor:</strong> Connect <strong>2× F-F</strong> wires between the silver <strong>PROBE</strong> and the 2 pins on the right of the blue module. Then <strong>3× M-F</strong> wires: <strong>VCC → (+) RED</strong>, <strong>GND → (−) BLUE</strong>, <strong>A0 → Arduino A0</strong>. Leave <strong>D0 empty</strong>.',
+      servo: '<strong>Step 3 — Servo Motor (3× M-M wires):</strong> Push pins into the servo plug: <strong>Red (middle) → (+) RED</strong>, <strong>Brown/Black → (−) BLUE</strong>, <strong>Orange/Yellow → Arduino pin 9</strong>.',
+      ultra: '<strong>Step 4 — Ultrasonic HC-SR04 (4× M-F wires):</strong> <strong>VCC → (+) RED</strong>, <strong>GND → (−) BLUE</strong>, <strong>Trig → Arduino pin 7</strong>, <strong>Echo → Arduino pin 8</strong>.'
+    };
+    const buttons = document.querySelectorAll('.step-btn');
+    const wireGroups = document.querySelectorAll('.wire-group');
+    const compGroups = document.querySelectorAll('.comp-group');
+    const infoBar = document.getElementById('info-bar');
+
+    function setStep(step) {
+      buttons.forEach(b => b.classList.toggle('active', b.dataset.step === step));
+      wireGroups.forEach(g => g.classList.toggle('dimmed', !(step === 'all' || g.dataset.step === step)));
+      compGroups.forEach(c => {
+        const base = !c.dataset.step;
+        c.classList.toggle('dimmed', !(step === 'all' || base || c.dataset.step === step));
+      });
+      document.querySelectorAll('.wire').forEach(w => w.classList.remove('active-wire'));
+      infoBar.innerHTML = stepText[step];
+    }
+    buttons.forEach(b => b.addEventListener('click', () => setStep(b.dataset.step)));
+
+    document.querySelectorAll('.wire').forEach(w => {
+      w.addEventListener('click', () => {
+        document.querySelectorAll('.wire').forEach(x => x.classList.remove('active-wire'));
+        w.classList.add('active-wire');
+        infoBar.textContent = w.dataset.info;
+      });
+    });
+
+    document.querySelectorAll('.show-link').forEach(btn => {
+      btn.addEventListener('click', () => {
+        setStep(btn.dataset.jump);
+        document.getElementById('diagram-section').scrollIntoView({ behavior: 'smooth' });
+      });
+    });
+
+    // Zoom Controls
+    let zoom = 100;
+    const svgEl = document.getElementById('diagram');
+    const zoomLabel = document.getElementById('zoomLabel');
+    function applyZoom() {
+      zoomLabel.textContent = zoom + '%';
+      svgEl.style.width = zoom + '%';
+    }
+    document.getElementById('zoomIn').addEventListener('click', () => {
+      zoom = Math.min(200, zoom + 20);
+      applyZoom();
+    });
+    document.getElementById('zoomOut').addEventListener('click', () => {
+      zoom = Math.max(100, zoom - 20);
+      applyZoom();
+    });
+    document.getElementById('zoomReset').addEventListener('click', () => {
+      zoom = 100;
+      applyZoom();
+    });
+
+    // Checklist persistence
+    const checkboxes = Array.from(document.querySelectorAll('#checklist input[type="checkbox"]'));
+    const progressFill = document.getElementById('progressFill');
+    const progressText = document.getElementById('progressText');
+    const savedChecks = JSON.parse(localStorage.getItem('ssb-checks') || '{}');
+
+    function updateProgress() {
+      const done = checkboxes.filter(cb => cb.checked).length;
+      const pct = Math.round((done / checkboxes.length) * 100);
+      progressFill.style.width = pct + '%';
+      progressText.textContent = `${done} / ${checkboxes.length} wires done`;
+      checkboxes.forEach(cb => cb.closest('.wire-item').classList.toggle('done', cb.checked));
+    }
+
+    checkboxes.forEach(cb => {
+      cb.checked = !!savedChecks[cb.dataset.id];
+      cb.addEventListener('change', () => {
+        savedChecks[cb.dataset.id] = cb.checked;
+        localStorage.setItem('ssb-checks', JSON.stringify(savedChecks));
+        updateProgress();
+      });
+    });
+    updateProgress();
+
+    document.getElementById('resetChecklist').addEventListener('click', () => {
+      checkboxes.forEach(cb => { cb.checked = false; });
+      localStorage.removeItem('ssb-checks');
+      updateProgress();
+    });
+
+    // Copy & Download Code
+    const codeText = document.getElementById('arduinoCode').textContent;
+    document.getElementById('copyCode').addEventListener('click', async (e) => {
+      const btn = e.currentTarget;
+      try {
+        await navigator.clipboard.writeText(codeText);
+        btn.textContent = 'Copied!';
+      } catch {
+        const ta = document.createElement('textarea');
+        ta.value = codeText;
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand('copy');
+        document.body.removeChild(ta);
+        btn.textContent = 'Copied!';
+      }
+      setTimeout(() => { btn.textContent = 'Copy Code'; }, 1600);
+    });
+
+    document.getElementById('downloadIno').addEventListener('click', () => {
+      const blob = new Blob([codeText], { type: 'text/plain' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'SmartSegregationBin.ino';
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+    });
+  </script>
+</body>
+</html>
